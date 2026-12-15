@@ -56,22 +56,16 @@ export default function WhatsNewModal({ version, onClose }: WhatsNewModalProps) 
           <h4 style={{ marginBottom: '1rem', color: 'var(--primary)' }}>Novedades destacadas:</h4>
           <ul style={{ paddingLeft: '1.2rem', lineHeight: '1.6' }}>
             <li style={{ marginBottom: '0.8rem' }}>
-              <strong>✨ Rediseño Visual:</strong> Nueva interfaz mucho más limpia, moderna y profesional, optimizada para que veas tus partidos de un vistazo.
+              <strong>📍 GPS corregido:</strong> Hemos arreglado el error por el que a veces la ruta no llevaba al pabellón correcto. Aun así, la dirección se detecta de forma automática y puede fallar: revísala siempre antes de salir.
             </li>
             <li style={{ marginBottom: '0.8rem' }}>
-              <strong>👥 Equipo Arbitral Completo:</strong> Ahora capturamos correctamente a todos los compañeros (Auxiliares, Anotadores, Cronos) y sus teléfonos de contacto.
+              <strong>🚗 Compartir coche:</strong> Ahora detectamos de qué ciudad es cada árbitro y anotador del partido. Si alguno es de tu misma ciudad, te avisamos para que podáis compartir coche y ahorrar gasolina.
             </li>
             <li style={{ marginBottom: '0.8rem' }}>
-              <strong>🎨 Equipaciones Automáticas:</strong> Los colores de las camisetas se extraen directamente del PDF y se muestran en tus tarjetas de partido.
+              <strong>🔧 Motor de lectura de PDFs renovado:</strong> Reescrito desde cero para detectar todos los partidos del documento de forma fiable, sin perder ninguno.
             </li>
             <li style={{ marginBottom: '0.8rem' }}>
-              <strong>🧹 Limpieza de Texto:</strong> Hemos corregido el parser para evitar palabras juntas como &quot;ANOTADORJUAN&quot; o &quot;TELÉFONOPOBLACIÓN&quot;.
-            </li>
-            <li style={{ marginBottom: '0.8rem' }}>
-              <strong>📍 GPS y Ubicación:</strong> Edita las direcciones manualmente y abre la ruta directamente en <strong>Google Maps</strong> o <strong>Waze</strong>.
-            </li>
-            <li style={{ marginBottom: '0.8rem' }}>
-              <strong>⚡ Máxima Estabilidad:</strong> Mejoras internas en el motor de la aplicación para una navegación fluida y sin errores de carga.
+              <strong>🔒 Seguridad:</strong> Si no has iniciado sesión, ahora siempre se te lleva a la página de inicio; el resto de funciones requieren estar logueado.
             </li>
           </ul>
         </div>
