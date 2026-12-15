@@ -19,6 +19,7 @@ export interface MatchData {
   competition: string;
   location: string;
   city: string;
+  venueAddress: string;
   localTeam: string;
   visitorTeam: string;
   localColor?: string;
@@ -90,16 +91,22 @@ export async function parseDesignationPdf(buffer: Buffer): Promise<MatchData[]> 
       }
     }
 
-    // Sede/Ciudad (cabecera del PDF, válida para todos los partidos del documento)
+    // Sede/Ciudad (cabecera del PDF, válida para todos los partidos del documento).
+    // El GPS fallaba porque sólo se guardaba la ciudad (demasiado ambiguo): ahora
+    // también capturamos la calle (grupo 2, antes descartado) para formar una
+    // dirección completa "Nombre del pabellón, Calle, Ciudad".
     let location = '';
     let city = '';
+    let street = '';
     const venueMatch = text.match(
       /PARA LOS PARTIDOS SIGUIENTES DEL DÍA:\s*\n([^\n]+)\n([^\n·]+)·\s*\d{5}\s+([^\n]+)/
     );
     if (venueMatch) {
       location = venueMatch[1].trim();
+      street = venueMatch[2].trim();
       city = venueMatch[3].trim();
     }
+    const venueAddress = [location, street, city].filter(Boolean).join(', ');
 
     // Colores: texto primero; si falta, caer al color dibujado como cuadrado.
     const colors = extractEquipmentColors(contentAfter);
@@ -120,6 +127,7 @@ export async function parseDesignationPdf(buffer: Buffer): Promise<MatchData[]> 
       competition,
       location,
       city,
+      venueAddress,
       localTeam,
       visitorTeam,
       localColor: colors.localColor,

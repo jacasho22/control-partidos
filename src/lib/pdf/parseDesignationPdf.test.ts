@@ -24,6 +24,28 @@ describe.skipIf(!hasFixtures)('parseDesignationPdf (real PDFs)', () => {
     expect(match.partners.length).toBeGreaterThanOrEqual(4);
     const principal = match.partners.find((p) => p.role === 'ARBITRO PRINCIPAL');
     expect(principal?.name).toBe('ENRIQUE DOMINGUEZ MARTINEZ');
+    expect(principal?.city).toBeTruthy();
+  });
+
+  it('builds a full venueAddress (pabellón, calle, ciudad) instead of only the city, so GPS apps get an unambiguous query', async () => {
+    const buf = fs.readFileSync(path.join(fixturesDir, '2026-10-17_M_240.pdf'));
+    const matches = await parseDesignationPdf(buf);
+    const match = matches[0];
+    expect(match.location).toBe('PAB MUNI TORREBLANCA');
+    expect(match.city).toBe('TORREBLANCA');
+    expect(match.venueAddress).toContain('PAB MUNI TORREBLANCA');
+    expect(match.venueAddress).toContain('ESPORT');
+    expect(match.venueAddress).toContain('TORREBLANCA');
+  });
+
+  it('extracts the hometown (población) of each arbitral team member, for carpool matching', async () => {
+    const buf = fs.readFileSync(path.join(fixturesDir, '2026-10-17_M_240.pdf'));
+    const matches = await parseDesignationPdf(buf);
+    const match = matches[0];
+    const principal = match.partners.find((p) => p.role === 'ARBITRO PRINCIPAL');
+    expect(principal?.city).toBe('CASTELLÓN DE LA PLANA');
+    const scorer = match.partners.find((p) => p.role === 'ANOTADOR');
+    expect(scorer?.city).toBe('CASTELLÓN DE LA PLANA');
   });
 
   it('parses a single-match PDF with a swatch-only local color', async () => {

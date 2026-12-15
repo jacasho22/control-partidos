@@ -6,6 +6,7 @@ export interface PartnerData {
   name: string;
   license?: string;
   phone?: string;
+  city?: string;
 }
 
 const KNOWN_ROLES = [
@@ -55,8 +56,13 @@ export function extractPartners(section: string): PartnerData[] {
     const phoneMatch = block.match(/TELÉFONO\s+POBLACIÓN\s*\n?\s*(\d{6,9})/i);
     const phone = phoneMatch ? phoneMatch[1] : undefined;
 
+    // La población (origen del árbitro/mesa) va en la misma línea que el teléfono;
+    // la siguiente línea puede traer el nombre en valenciano empezando por "/", que descartamos.
+    const cityMatch = block.match(/TELÉFONO\s+POBLACIÓN\s*\n?\s*\d{6,9}\s+([^\n]+)/i);
+    const city = cityMatch ? cityMatch[1].trim() : undefined;
+
     if (role && name) {
-      partners.push({ role, name, license, phone });
+      partners.push({ role, name, license, phone, city });
     }
   }
 

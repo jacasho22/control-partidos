@@ -10,6 +10,7 @@ interface Partner {
   role: string;
   name: string;
   phone?: string;
+  city?: string;
 }
 
 interface Match {
@@ -40,6 +41,19 @@ function MatchesContent() {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [season, setSeason] = useState<string>(getCurrentSeasonLabel());
+  const [homeCity, setHomeCity] = useState<string>('');
+
+  const fetchHomeCity = async () => {
+    try {
+      const res = await fetch('/api/user/settings');
+      if (res.ok) {
+        const data = await res.json();
+        setHomeCity(data.homeCity || '');
+      }
+    } catch (err) {
+      console.error('Error fetching home city:', err);
+    }
+  };
 
   const fetchMatches = async () => {
     try {
@@ -61,6 +75,7 @@ function MatchesContent() {
       router.push('/login');
     } else if (status === 'authenticated') {
       fetchMatches();
+      fetchHomeCity();
     }
   }, [status, router]);
 
@@ -154,7 +169,7 @@ function MatchesContent() {
             </h3>
             <div className="grid">
               {groupedMatches[weekStart].map(match => (
-                <MatchCard key={match.id} match={match} onPaymentUpdate={fetchMatches} />
+                <MatchCard key={match.id} match={match} onPaymentUpdate={fetchMatches} homeCity={homeCity} />
               ))}
             </div>
           </div>

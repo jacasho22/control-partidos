@@ -6,9 +6,28 @@ interface Partner {
   role: string;
   name: string;
   phone?: string;
+  city?: string;
+}
+
+function normalizeCity(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/\/.*/, '')
+    .trim()
+    .toUpperCase();
+}
+
+function sameCity(a?: string, b?: string): boolean {
+  if (!a || !b) return false;
+  const na = normalizeCity(a);
+  const nb = normalizeCity(b);
+  if (!na || !nb) return false;
+  return na === nb || na.includes(nb) || nb.includes(na);
 }
 
 interface MatchCardProps {
+  homeCity?: string;
   match: {
     id: string;
     matchNumber: string;
@@ -32,7 +51,7 @@ interface MatchCardProps {
   onPaymentUpdate?: () => void;
 }
 
-export default function MatchCard({ match, onPaymentUpdate }: MatchCardProps) {
+export default function MatchCard({ match, onPaymentUpdate, homeCity }: MatchCardProps) {
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [matchPayment, setMatchPayment] = useState(match.payment?.matchPayment?.toString() || '');
   const [gasPayment, setGasPayment] = useState(match.payment?.gasPayment?.toString() || '');
@@ -461,15 +480,18 @@ export default function MatchCard({ match, onPaymentUpdate }: MatchCardProps) {
                     Cómo llegar (GPS)
                   </button>
                 ) : (
-                  <div style={{ 
-                    background: '#fff', 
-                    border: '1px solid #f1f5f9', 
-                    borderRadius: '10px', 
+                  <div style={{
+                    background: '#fff',
+                    border: '1px solid #f1f5f9',
+                    borderRadius: '10px',
                     padding: '0.5rem',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '0.5rem'
                   }}>
+                    <p style={{ fontSize: '0.68rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '0.5rem', margin: 0 }}>
+                      ⚠️ La dirección GPS se obtiene de forma automática y puede fallar o no llevarte a la dirección correcta. Revísala antes de empezar el viaje.
+                    </p>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                       <a 
                         href={`waze://?q=${encodeURIComponent(match.venueAddress || match.venue)}&navigate=yes`}
@@ -558,10 +580,12 @@ export default function MatchCard({ match, onPaymentUpdate }: MatchCardProps) {
               Equipo Arbitral
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              {partners.map((partner, idx) => (
-                <div key={idx} style={{ 
-                  display: 'flex', 
-                  justifyContent: 'space-between', 
+              {partners.map((partner, idx) => {
+                const canCarpool = sameCity(partner.city, homeCity);
+                return (
+                <div key={idx} style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
                   alignItems: 'center',
                   padding: '0.6rem 0.85rem',
                   background: '#ffffff',
@@ -571,6 +595,14 @@ export default function MatchCard({ match, onPaymentUpdate }: MatchCardProps) {
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ color: '#94a3b8', fontSize: '0.65rem', fontWeight: 800, textTransform: 'uppercase' }}>{partner.role}</span>
                     <span style={{ fontWeight: 700, color: '#334155', fontSize: '0.85rem' }}>{partner.name}</span>
+                    {partner.city && (
+                      <span style={{ color: '#94a3b8', fontSize: '0.7rem' }}>{partner.city}</span>
+                    )}
+                    {canCarpool && (
+                      <span style={{ marginTop: '0.2rem', fontSize: '0.68rem', fontWeight: 700, color: '#15803d', background: '#dcfce7', borderRadius: '6px', padding: '0.15rem 0.45rem', width: 'fit-content' }}>
+                        🚗 Misma ciudad que tú: ¡podéis compartir coche y ahorrar gasolina!
+                      </span>
+                    )}
                   </div>
                   {partner.phone && (
                     <a 
@@ -587,7 +619,8 @@ export default function MatchCard({ match, onPaymentUpdate }: MatchCardProps) {
                     </a>
                   )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
