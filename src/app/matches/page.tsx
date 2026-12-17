@@ -113,6 +113,13 @@ function MatchesContent() {
     return acc;
   }, {});
 
+  const sortByDateTime = (a: Match, b: Match) => {
+    const dateDiff = new Date(a.date).getTime() - new Date(b.date).getTime();
+    if (dateDiff !== 0) return dateDiff;
+    return a.time.localeCompare(b.time);
+  };
+  Object.values(groupedMatches).forEach((weekMatches) => weekMatches.sort(sortByDateTime));
+
   const sortedWeeks = Object.keys(groupedMatches).sort((a, b) => b.localeCompare(a));
 
   return (

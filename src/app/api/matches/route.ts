@@ -18,9 +18,10 @@ export async function GET() {
         division: true,
         payment: true,
       },
-      orderBy: {
-        date: 'desc',
-      },
+      orderBy: [
+        { date: 'desc' },
+        { time: 'desc' },
+      ],
     });
 
     return NextResponse.json({ matches });

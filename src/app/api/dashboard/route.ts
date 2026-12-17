@@ -88,9 +88,9 @@ export async function GET(request: NextRequest) {
       }
     }
     
-    // Sort descending for recent matches and earnings calculation
-    const sortedMatchesDesc = [...allMatches].sort((a, b) => 
-      new Date(b.date).getTime() - new Date(a.date).getTime()
+    // Sort descending (fecha y hora) for recent matches and earnings calculation
+    const sortedMatchesDesc = [...allMatches].sort((a, b) =>
+      getMatchDateTime(b).getTime() - getMatchDateTime(a).getTime()
     );
 
     const recentMatches = sortedMatchesDesc.slice(0, 3);
